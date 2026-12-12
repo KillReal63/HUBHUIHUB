@@ -3,6 +3,7 @@ const source=fs.readFileSync('dist/hub/hub.js','utf8');
 const nodes=new Map();let target,loggedIn=false;
 const node=id=>{if(!nodes.has(id))nodes.set(id,{hidden:false,value:'',addEventListener(){}});return nodes.get(id)};
 const context=vm.createContext({URL,URLSearchParams,Intl,Date,setTimeout,clearTimeout,location:{origin:'https://hub.test',search:'?next=%2Fvovrema%2F',hash:'',pathname:'/',replace:value=>target=value},document:{querySelector:node,addEventListener(){}},window:{addEventListener(){}},fetch:async(path,options)=>{if(path==='/api/login')loggedIn=true;if(path==='/api/logout')loggedIn=false;return {ok:true,json:async()=>({authenticated:loggedIn,setupRequired:false})}},history:{replaceState(){}}});
+context.HubSkeleton=vm.runInContext(fs.readFileSync('dist/hub/skeleton.js','utf8'),context);
 vm.runInContext(source,context);
 (async()=>{
  await new Promise(resolve=>setImmediate(resolve));

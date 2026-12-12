@@ -9,16 +9,23 @@ html:root main>nav>a{display:flex;align-items:center;justify-content:center;min-
 .session-result{padding:16px 0;border-top:1px solid var(--line)}
 .session-result p{font-variant-numeric:tabular-nums}
 .session-sets{margin:20px 0}
-.session-set{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 48px;gap:10px;align-items:center;margin:14px 0}
-.session-set label{font-size:.75rem;display:flex;flex-direction:column;gap:6px;color:var(--muted);min-width:0}
-.session-set input:not([type=checkbox]){padding:10px 6px;font-variant-numeric:tabular-nums}
-.set-number{color:var(--muted);font-variant-numeric:tabular-nums}
-.session-set .set-done{align-items:center}
-.set-done input{width:28px;height:28px;margin:6px 0;accent-color:var(--accent)}
+.session-set{border-top:1px solid var(--line);padding:8px 0 16px;font-variant-numeric:tabular-nums}
+.set-head,.set-done{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.875rem}
+.set-done{min-height:44px;cursor:pointer}
+.set-done input{width:26px;height:26px;margin:0;accent-color:var(--accent)}
+.set-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:12px}
+.set-field{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center}
+.set-field span{grid-column:1/-1;color:var(--muted);font-size:.8125rem}
+.session-set .set-field button{min-width:44px;min-height:46px;padding:0;font-size:1.25rem}
+.session-set .set-field input:not([type=checkbox]){padding:8px 2px;text-align:center;min-height:46px;appearance:textfield;font-variant-numeric:tabular-nums}
+.set-field input::-webkit-inner-spin-button,.set-field input::-webkit-outer-spin-button{appearance:none;margin:0}
+.session-exercise [data-repeat-sets]{margin-top:12px}
+.set-change:not(:empty){margin-top:8px;font-size:.8125rem;font-weight:600}
+.set-change:not(:empty)::before{content:'К прошлому разу · ';font-weight:400;color:var(--muted)}
 .rest-timer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
 .rest-timer output{display:block;font-size:1.75rem;font-variant-numeric:tabular-nums}
 #rest-status{display:block;color:var(--muted);font-size:.875rem}
 .session-controls{margin:20px 0}.session-resume{margin-bottom:28px}
 #app.history-page>.panel,#app.history-page .session-record{padding:18px 20px}
 #app.history-page>.heading{margin-bottom:20px}
-@media(max-width:640px){.session-set{grid-template-columns:18px minmax(0,1fr) minmax(0,1fr) 44px;gap:6px}.session-controls>button{width:100%}}
+@media(max-width:640px){.session-controls>button{width:100%}}

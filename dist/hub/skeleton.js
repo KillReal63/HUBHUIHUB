@@ -8,6 +8,7 @@ window.HubSkeleton=(()=>{
  const catalog=()=>`<div class="catalog-filters"><div class="catalog-search">${bar('100%','48px')}</div>${bar('100%','48px')}${bar('100%','48px')}</div><div class="catalog-grid">${Array.from({length:4},()=>`<div class="catalog-item"><span class="catalog-photo sk-fill"></span>${text()}</div>`).join('')}</div>`;
  function body(view){
   switch(view){
+   case 'day':return rows('sk-row',5);
    case 'hub':return `<p class="apps-caption">${bar('45%')}</p><nav>${Array.from({length:6},()=>`<div class="app"><span class="mark sk-fill"></span><div>${text()}</div></div>`).join('')}</nav>`;
    case 'tasks':return `${tabs(2)}${tabs(3)}${Array.from({length:3},()=>`<div class="task-row sk-row">${bar('48px','24px')}${text()}${bar('44px','44px')}</div>`).join('')}`;
    case 'watch':return `${tabs(2)}${Array.from({length:3},()=>`<article class="watch-card">${bar('20%','.7em')}<h2>${bar('70%','1em')}</h2>${bar('90%')}<div class="watch-actions">${bar('110px','44px')}${bar('90px','44px')}${bar('70px','44px')}</div></article>`).join('')}`;

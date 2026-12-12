@@ -9,14 +9,6 @@ const GymHistory = (() => {
   let timer = null;
   try { timer = JSON.parse(sessionStorage.getItem('gym-rest-timer') || 'null'); } catch {}
 
-  function previous(exerciseId, session) {
-    const previousSession = sessions().filter(s => s.finishedAt && s.id !== session.id && Date.parse(s.startedAt) < Date.parse(session.startedAt))
-      .sort((a,b) => Date.parse(b.startedAt)-Date.parse(a.startedAt))
-      .find(s => s.exercises.some(e => e.id === exerciseId && e.sets.some(x => x.done)));
-    if (!previousSession) return '';
-    return `${dateLabel(previousSession.date)}: ${results(previousSession.exercises.find(e => e.id === exerciseId))}`;
-  }
-
   function historyView() {
     const list = sessions().filter(s => s.finishedAt).sort((a,b) => Date.parse(b.startedAt)-Date.parse(a.startedAt));
     return `<div class="heading"><div><p class="eyebrow">ТВОИ РЕЗУЛЬТАТЫ</p><h1>История тренировок</h1><p>Сохранённые подходы, повторения и вес.</p></div></div>
@@ -27,11 +19,33 @@ const GymHistory = (() => {
       '<section class="panel empty"><h2>Первая тренировка впереди</h2><p>Начни тренировку и сохрани выполненные подходы. Здесь останутся результаты.</p><br><a class="button" href="/gym">К тренировке</a></section>'}`;
   }
 
-  function setRow(set, index) {
-    return `<div class="session-set"><span class="set-number">${index+1}</span>
-      <label>Повторения<input data-set-reps type="number" min="0" max="1000" step="1" required value="${set.reps}"></label>
-      <label>Вес, кг<input data-set-weight type="number" min="0" max="2000" step="0.25" placeholder="—" value="${esc(set.weight)}"></label>
-      <label class="set-done"><span>Готово</span><input data-set-done type="checkbox" ${set.done ? 'checked' : ''}></label></div>`;
+  function setField(key,value) {
+    const weight = key === 'weight', label = weight ? 'Вес, кг' : 'Повторения';
+    const step = weight ? 2.5 : 1, unit = weight ? 'вес на 2,5 кг' : 'число повторений на 1';
+    return `<div class="set-field"><span>${label}</span>
+      <button type="button" class="secondary" data-adjust="${-step}" aria-label="Уменьшить ${unit}">−</button>
+      <input data-set-${key} aria-label="${label}" type="number" min="0" ${weight?'max="2000" step="0.25" placeholder="—" inputmode="decimal"':'max="1000" step="1" required inputmode="numeric"'} value="${esc(value)}">
+      <button type="button" class="secondary" data-adjust="${step}" aria-label="Увеличить ${unit}">+</button></div>`;
+  }
+  function difference(set, previous) {
+    if (!previous?.done) return '';
+    const change = (a,b,unit) => a === b || a === '' || b === '' ? '' :
+      (a > b ? '+' : '−') + Math.abs(a-b).toLocaleString('ru') + ' ' + unit;
+    return [change(set.weight,previous.weight,'кг'),change(set.reps,previous.reps,'повт.')].filter(Boolean).join(' · ');
+  }
+  function compareSet(row) {
+    const label = row.querySelector('.set-change');
+    if (!label) return;
+    const weight = row.querySelector('[data-set-weight]'), reps = row.querySelector('[data-set-reps]');
+    const previous = {weight:label.dataset.weight === '' ? '' : Number(label.dataset.weight),reps:Number(label.dataset.reps),done:true};
+    label.textContent = reps.validity.valid && weight.validity.valid ?
+      difference({weight:weight.value === '' ? '' : Number(weight.value),reps:Number(reps.value)},previous) : '';
+  }
+  function setRow(set, index, previous) {
+    return `<div class="session-set" role="group" aria-label="Подход ${index+1}"><div class="set-head"><strong>Подход ${index+1}</strong>
+      <label class="set-done"><span>Готово</span><input data-set-done type="checkbox" ${set.done ? 'checked' : ''}></label></div>
+      <div class="set-values">${setField('weight',set.weight)}${setField('reps',set.reps)}</div>
+      ${previous?.done ? `<div class="set-change" data-weight="${esc(previous.weight)}" data-reps="${previous.reps}" aria-live="polite">${difference(set,previous)}</div>` : ''}</div>`;
   }
 
   function activeView() {
@@ -40,9 +54,10 @@ const GymHistory = (() => {
       <section class="panel rest-timer" aria-label="Таймер отдыха"><div><h2>Отдых</h2><output id="rest-time" aria-live="off">Готов к подходу</output><span id="rest-status" role="status"></span></div>
         <div class="toolbar"><button class="secondary" data-rest="60">1 мин</button><button class="secondary" data-rest="90">1:30</button><button class="secondary" data-rest="120">2 мин</button><button class="secondary" data-rest="0">Сбросить таймер</button></div></section>
       <form id="session-form" data-session-id="${session.id}">
-      ${session.exercises.map(e => { const last = previous(e.id,session); return `<section class="panel session-exercise" data-session-exercise="${e.id}"><h2>${esc(e.name)}</h2>
-        ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}<p class="helper">${last ? `В прошлый раз · ${esc(last)}` : 'Первый результат этого упражнения'}</p>
-        <div class="session-sets">${e.sets.map(setRow).join('')}</div><div class="toolbar"><button type="button" class="secondary" data-session-add-set>＋ Подход</button><button type="button" class="secondary" data-session-remove-set>Убрать последний подход</button></div></section>`; }).join('')}
+      ${session.exercises.map(e => { const last = Workout.previous(sessions(),e.id,session); return `<section class="panel session-exercise" data-session-exercise="${e.id}"><h2>${esc(e.name)}</h2>
+        ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}<p class="helper">${last ? `В прошлый раз · ${dateLabel(last.date)} · ${esc(results(last.exercise))}` : 'Первый результат этого упражнения'}</p>
+        ${last ? '<button type="button" class="secondary" data-repeat-sets>Как в прошлый раз</button>' : ''}
+        <div class="session-sets">${e.sets.map((set,index)=>setRow(set,index,last?.exercise.sets[index])).join('')}</div><div class="toolbar"><button type="button" class="secondary" data-session-add-set>＋ Подход</button><button type="button" class="secondary" data-session-remove-set>Убрать последний подход</button></div></section>`; }).join('')}
       <p class="helper">Плановые значения подставлены для удобства. Отметь выполненные подходы и сохрани прогресс перед выходом.</p>
       <div class="toolbar session-controls"><button type="submit" value="save">Сохранить прогресс</button><button type="submit" value="finish">Завершить тренировку</button><button type="button" class="secondary" data-session-discard>Отменить тренировку</button></div></form>`;
   }
@@ -53,11 +68,7 @@ const GymHistory = (() => {
     const day = current();
     if (!day?.exercises.length) return;
     if (sessions().length >= 1000) { notify('Достигнут лимит: 1000 тренировок. Сначала выгрузи резервную копию.'); return; }
-    const now = new Date(), timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const date = new Intl.DateTimeFormat('en-CA', {timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
-    const session = {id:uid(),dayId:day.id,name:day.name,date,timezone,startedAt:now.toISOString(),finishedAt:null,
-      exercises:day.exercises.map(e => ({id:e.id,name:e.name,group:e.group,note:e.note || '',
-        sets:Array.from({length:e.sets}, () => ({reps:e.reps,weight:e.weight,done:false}))}))};
+    const session = Workout.start(day);
     state.sessions = [...sessions(),session];
     if (await save()) { navigate('/gym'); notify('Тренировка начата'); }
   }
@@ -99,7 +110,11 @@ const GymHistory = (() => {
   }
   setInterval(updateTimer,1000);
   document.addEventListener('visibilitychange',updateTimer);
-  document.addEventListener('input',event => {if(event.target.closest('#session-form'))dirty=true;});
+  document.addEventListener('input',event => {
+    if (event.target.closest('#session-form')) dirty = true;
+    const row = event.target.closest('.session-set');
+    if (row) compareSet(row);
+  });
   document.addEventListener('change',event => {if(event.target.closest('#session-form'))dirty=true;});
   document.addEventListener('submit',event => {
     if (event.target.id !== 'session-form') return;
@@ -122,11 +137,34 @@ const GymHistory = (() => {
       if (await save()) {dirty=false;setTimer(0);render();}
     });
     const section = button.closest('[data-session-exercise]');
+    if (section && button.hasAttribute('data-adjust')) {
+      const input = button.closest('.set-field').querySelector('input');
+      const delta = Number(button.dataset.adjust);
+      if (input.value === '' && delta < 0) return;
+      input.value = Math.max(0, Math.min(Number(input.max), Number(input.value) + delta));
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    if (section && button.hasAttribute('data-repeat-sets')) {
+      const last = Workout.previous(sessions(), section.dataset.sessionExercise, active());
+      let copied = 0;
+      section.querySelectorAll('.session-set').forEach((row,index) => {
+        const set = last?.exercise.sets[index];
+        if (!set?.done || row.querySelector('[data-set-done]').checked) return;
+        row.querySelector('[data-set-reps]').value = set.reps;
+        row.querySelector('[data-set-weight]').value = set.weight;
+        compareSet(row);
+        copied++;
+      });
+      if (copied) dirty = true;
+      notify(copied ? 'Подставлены прошлые результаты. Подходов: ' + copied : 'Нет подходов для переноса');
+    }
     if (section && button.hasAttribute('data-session-add-set')) {
       const rows = section.querySelectorAll('.session-set');
       if (rows.length >= 50) { notify('Не больше 50 подходов в упражнении'); return; }
       const last = rows[rows.length-1];
-      section.querySelector('.session-sets').insertAdjacentHTML('beforeend',setRow({reps:Number(last.querySelector('[data-set-reps]').value),weight:last.querySelector('[data-set-weight]').value,done:false},rows.length));
+      const previous = Workout.previous(sessions(),section.dataset.sessionExercise,active());
+      const weight = last.querySelector('[data-set-weight]').value;
+      section.querySelector('.session-sets').insertAdjacentHTML('beforeend',setRow({reps:Number(last.querySelector('[data-set-reps]').value),weight:weight === '' ? '' : Number(weight),done:false},rows.length,previous?.exercise.sets[rows.length]));
       dirty=true;
     }
     if (section && button.hasAttribute('data-session-remove-set')) {

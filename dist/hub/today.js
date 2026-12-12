@@ -1,5 +1,6 @@
 (() => {
  'use strict';
+ if(window.HubToday)return;
  const root=document.getElementById('hub-today');
  const groups=[['tasks','Дела','Нет незавершённых дел на сегодня.','tasks'],['medicine','Лекарства','Нет неотмеченных приёмов на сегодня.','state'],['gym','Тренировка','Программа пока пустая.','gym'],['menu','Меню','На сегодня блюда не запланированы.','food'],['expiry','Использовать первым','Нет продуктов со сроком в ближайшие три дня.','food']];
  const nodes=new Map();let active=false,generation=0,controller=null;

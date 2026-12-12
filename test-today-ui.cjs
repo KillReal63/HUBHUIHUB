@@ -47,7 +47,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  records.tasks.tasks=Array.from({length:120},(_,i)=>({...savedTasks[0],id:'many'+i,time:i===119?'08:00':'09:00',shifts:{}}));
  await go('/tasks/?task=many119&occurrence=2026-10-24');
  assert.equal(await page.locator('.highlight').getAttribute('data-task'),'many119','direct link survives the 100-row history limit');
- assert.equal(await page.locator('.task-row').count(),100);
+ assert.equal(await page.locator('#list .task-row').count(),100);
  records.tasks.tasks=savedTasks;
  await go('/');records.tasks.done={'task|2026-10-23':'done','task|2026-10-24':'done'};
  await page.locator('#today-update').click();await page.waitForFunction(()=>document.querySelector('[data-today-group=tasks]').textContent.includes('Нет незавершённых'));
