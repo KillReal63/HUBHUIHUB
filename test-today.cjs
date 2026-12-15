@@ -17,6 +17,12 @@ assert.equal(build('tasks',{tasks:many,done:{}},now,zone).tasks.length,120);
 const med={id:'m',name:'Препарат',dose:'1',start:'2026-10-23',end:'',days:[0,1,2,3,4,5,6],times:['23:00'],shifts:[{from:'2026-10-23T23:00',minutes:120,scope:'once'}]};
 const state={meds:[med],taken:{},skipped:{}};
 rows=build('state',state,now,zone).medicine;assert.equal(rows.length,2);assert.match(rows[0].meta,/01:00/);
+for(const [meal,label] of [['before','До еды'],['during','Во время еды'],['after','После еды'],['fasting','Натощак'],['any','']]){
+ const sample={...state,meds:[{...med,meal}]};
+ const row=build('state',sample,now,zone,true).medicine[0];
+ assert.equal(row.meal,label);
+ assert.equal(build('state',sample,now,zone).medicine[0].meta,['01:00','1',label,'Не отмечено'].filter(Boolean).join(' · '));
+}
 state.taken['2026-10-23|m|23:00']='yes';state.skipped['2026-10-24|m|23:00']='yes';assert.equal(build('state',state,now,zone).medicine.length,0);
 const food={recipes:[{id:'r',name:'Обед',kind:'Обед'}],plans:[{id:'p',recipeId:'r',date:'2026-10-24',servings:2},{id:'old',recipeId:'r',date:'2026-10-23',servings:1}],stocks:[{id:'s',name:'Яйца',unit:'шт',lots:[{quantity:9,expiry:'2026-10-23'},{quantity:2,expiry:'2026-10-24'},{quantity:3,expiry:'2026-10-24'},{quantity:4,expiry:'2026-10-27'},{quantity:0,expiry:'2026-10-24'}]}]};
 const before=JSON.stringify(food),result=build('food',food,now,zone);

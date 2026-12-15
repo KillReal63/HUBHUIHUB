@@ -8,14 +8,14 @@
   <link rel="stylesheet" href="/hub/hub.css"><link rel="stylesheet" href="/hub/chrome.css"><link rel="stylesheet" href="/hub/sync.css"><link rel="stylesheet" href="/watch/watch.css">
   <script src="/hub/preferences.js"></script><script src="/hub/sync.js" defer></script><script src="/watch/watch.js" defer></script><script src="/hub/chrome.js" defer></script>
 <link rel="stylesheet" href="/hub/skeleton.css"><script src="/hub/skeleton.js"></script></head>
-<body><div class="shell">
+<body data-day-app="watch"><div class="shell">
   <header id="app-header" class="app-header">
     <div class="app-identity"><a class="app-back" href="/">← Вернуться в хаб</a></div>
     <button type="button" class="app-settings-button" data-open-settings="settings" aria-label="Настройки">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 3-.6 2.1-1.8 1L5.5 5.6 3.6 9l1.5 1.6v2.8L3.6 15l1.9 3.4 2.1-.5 1.8 1L10 21h4l.6-2.1 1.8-1 2.1.5 1.9-3.4-1.5-1.6v-2.8L20.4 9l-1.9-3.4-2.1.5-1.8-1L14 3Z"/><circle cx="12" cy="12" r="3"/></svg>
     </button>
   </header>
-  <section class="watch-intro"><p class="eyebrow">На свободный вечер</p><h1>Что<br>посмотреть.</h1><p>Сохрани то, что хочется увидеть.</p><button id="add" class="primary" disabled>＋ Добавить в список</button></section>
+  <section class="watch-intro"><p class="eyebrow">На свободный вечер</p><h1>Что посмотреть</h1><p>Сохрани то, что хочется увидеть.</p><button id="add" class="primary" disabled>＋ Добавить в список</button></section>
   <main hidden>
     <nav class="watch-tabs" aria-label="Список просмотра"><button data-filter="planned" aria-pressed="true">Хочу посмотреть <span id="planned-count">0</span></button><button data-filter="watched" aria-pressed="false">Просмотрено <span id="watched-count">0</span></button></nav>
     <div id="list" aria-live="polite"></div>

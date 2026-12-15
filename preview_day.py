@@ -46,7 +46,7 @@ def populate(origin, token):
     tasks = [task('morning', 'Полить растения', '08:00'), errands,
              task('walk', 'Прогуляться у воды', '17:45'), task('call', 'Позвонить домой', '19:30')]
     save('tasks', state=dict(tasks=tasks, done={'morning|' + today: now.isoformat()}))
-    medicine = dict(id='example', name='Витамины', dose='1 шт.', note='', start=start, end='',
+    medicine = dict(id='example', name='Витамины', dose='1', category='pill', meal='during', note='', start=start, end='',
                     days=list(range(7)), times=['09:00', '21:00'])
     save('state', state=dict(meds=[medicine], taken={}, skipped={}, fixed={}))
     exercises = [dict(id='pull', name='Тяга блока', group='back', sets=3, reps=10, weight=30, note=''),

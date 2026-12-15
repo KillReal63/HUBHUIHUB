@@ -75,9 +75,11 @@ class Integration(unittest.TestCase):
                 self.assertEqual(request('state')[1]['state'],data)
                 data['meds'][0]['times']=['09:00']
                 data['meds'][0].pop('cycle')
-                data['meds'][0].update(meal='fasting',durationDays=3,end='2026-09-19')
-                self.assertEqual(request('state',{'state':data,'version':request('state')[1]['version']})[0],200)
-                self.assertEqual(request('state')[1]['state'],data)
+                data['meds'][0].update(category='pill',durationDays=3,end='2026-09-19')
+                for meal in ('before','during','after','any','fasting'):
+                    data['meds'][0]['meal']=meal
+                    self.assertEqual(request('state',{'state':data,'version':request('state')[1]['version']})[0],200)
+                    self.assertEqual(request('state')[1]['state'],data)
                 for fields in [{'meal':'bad'},{'durationDays':0},{'durationDays':True},{'end':'2026-09-20'},{'days':[1]}]:
                     invalid=copy.deepcopy(data);invalid['meds'][0].update(fields)
                     self.assertEqual(request('state',{'state':invalid,'version':request('state')[1]['version']})[0],400)

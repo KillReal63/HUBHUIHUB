@@ -25,7 +25,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.clock.install({time:new Date('2026-10-24T08:00:00Z')});
  const go=async url=>{await page.goto('http://localhost:4190'+url);await page.waitForLoadState('networkidle');};
- await go('/');await page.locator('[data-today-group=tasks] a').first().waitFor();
+ await go('/?view=classic');await page.locator('[data-today-group=tasks] a').first().waitFor();
  assert.equal(await page.locator('[data-today-group=tasks] a').count(),2);
  assert.equal(await page.locator('#hub-today a').count(),6);
  const links=await page.locator('#hub-today a').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href')));

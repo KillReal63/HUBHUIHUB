@@ -23,7 +23,6 @@ const iconStyleKey='vovremya-icon-style',iconStyles=['line','solid','glass'];
 let iconStyle='glass';try{const saved=localStorage.getItem(iconStyleKey);if(iconStyles.includes(saved))iconStyle=saved}catch{}
 document.documentElement.dataset.icons=iconStyle;
 const completedLabel=m=>m.category==='action'?'Выполнено':m.category==='ointment'?'Нанесено':'Принято';
-const mealLabels={before:'До еды',after:'После еды',any:'Неважно',fasting:'Натощак'};
 const doseAmount=m=>m.category!=='ointment'&&m.dose?`<strong class="dose-amount">${esc(m.dose)}</strong>`:'';
 const details=m=>[esc(categoryLabel(m)),doseAmount(m),m.category!=='ointment'&&m.meal&&esc(mealLabels[m.meal]),m.note&&esc(m.note)].filter(Boolean).join(' · ');
 const weekdays=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];

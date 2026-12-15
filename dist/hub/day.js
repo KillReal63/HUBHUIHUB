@@ -1,4 +1,4 @@
-/* Alternative home. The original Today stays available via ?view=classic. */
+/* Today is the default home. The classic dashboard remains available in the menu. */
 (() => {
   'use strict';
   const views = {timeline:'Лента', sections:'Разделы', now:'Сейчас'};
@@ -6,19 +6,19 @@
   const query = new URLSearchParams(location.search);
   let view = query.get('view');
   try {
-    if (view === 'classic') localStorage.removeItem(key);
-    else if (!Object.hasOwn(views,view)) view = localStorage.getItem(key);
-    else localStorage.setItem(key,view);
+    if (view === 'classic' || Object.hasOwn(views,view)) localStorage.setItem(key,view);
+    else view = localStorage.getItem(key);
   } catch {}
   const find = selector => document.querySelector(selector);
-  if (!Object.hasOwn(views,view)) {
+  if (view === 'classic') {
     const link = document.createElement('a');
     link.className = 'day-entry';
     link.href = '/?view=timeline';
-    link.textContent = 'Попробовать новую главную →';
+    link.textContent = 'Открыть «Сегодня» →';
     find('main nav').after(link);
     return;
   }
+  if (!Object.hasOwn(views,view)) view = 'timeline';
   const names = {tasks:'Дела', state:'Лекарства', gym:'Тренировка', food:'Питание', watch:'Что посмотреть', shopping:'Покупки'};
   const modules = ['tasks','state','gym','food','watch'];
   const paths = {
@@ -263,7 +263,7 @@
     const line = el('div','day-line');
     const time = el('time','',row.time);
     const copy = link(row.href,'day-copy');
-    const meta = [row.kind === 'state' ? 'Приём' : 'Дело',row.dose,row.zone].filter(Boolean).join(' · ');
+    const meta = [row.kind === 'state' ? 'Приём' : 'Дело',row.dose,row.meal,row.zone].filter(Boolean).join(' · ');
     copy.append(el('strong','',row.title),el('small','',meta));
     const action = row.kind === 'tasks' ? 'Выполнить' : 'Отметить приём';
     if (focus) {

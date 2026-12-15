@@ -27,6 +27,151 @@ html:not([data-text-size=normal]) .tabs{flex-wrap:wrap}html:not([data-text-size=
 
 .record-target{outline:2px solid currentColor;outline-offset:3px;scroll-margin-block:24px}
 
+/* The six apps follow Today while retaining their individual colour palettes. */
+[data-day-app] {
+  --day-title:400 clamp(2.5rem,10vw,3.625rem)/1.05 "Palatino Linotype",Palatino,Georgia,serif;
+  --day-type:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --day-tabs:color-mix(in srgb,var(--line) 55%,transparent);
+  font-family:var(--day-type);
+  font-variant-numeric:tabular-nums;
+  min-height:100dvh;
+}
+[data-day-app]:has(>.shell) { background:color-mix(in srgb,var(--panel) 62%,var(--bg)); }
+[data-day-app]>.shell { max-width:680px; padding-top:calc(8px + env(safe-area-inset-top)); }
+[data-day-app] #app-header .app-back { color:var(--accent); }
+[data-day-app] :is(main,dialog) { overflow-wrap:anywhere; }
+[data-day-app] :is(button,a,summary) { touch-action:manipulation; }
+[data-day-app] button:active:not(:disabled) { opacity:.72; }
+[data-day-app] :is(button,a,summary):focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+
+html:root [data-day-app] :is(.intro,.watch-intro,.shopping-intro) {
+  margin:16px 0 24px;
+  padding:0;
+  border:0;
+}
+html:root [data-day-app] :is(.intro,.watch-intro,.shopping-intro,.heading) h1 {
+  font:var(--day-title);
+  color:inherit;
+  letter-spacing:-.04em;
+  text-transform:none;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+  margin:4px 0 12px;
+}
+[data-day-app] :is(.intro,.watch-intro,.heading) .eyebrow {
+  font:400 .9375rem/1.45 var(--day-type);
+  color:var(--muted);
+  text-transform:lowercase;
+  letter-spacing:0;
+  margin:0;
+}
+[data-day-app] .eyebrow::first-letter { text-transform:uppercase; }
+[data-day-app] :is(.intro,.watch-intro,.shopping-intro,.heading) p:not(.eyebrow) {
+  font-size:.9375rem;
+  line-height:1.5;
+  color:var(--muted);
+  margin:0;
+  text-wrap:pretty;
+}
+html:root [data-day-app] main :is(.tabs,.task-period,.watch-tabs),
+html:root [data-day-app=gym] main>nav {
+  border:0;
+  border-radius:16px;
+  background:var(--day-tabs);
+  padding:4px;
+  gap:2px;
+}
+html:root [data-day-app] :is(.tabs,.task-period,.watch-tabs) button,
+html:root [data-day-app=gym] main>nav>a {
+  min-height:44px;
+  border:0;
+  border-radius:12px;
+  font-weight:600;
+  color:var(--ink,inherit);
+  box-shadow:none;
+}
+html:root [data-day-app] :is(.tabs,.task-period,.watch-tabs) button[aria-pressed=true],
+html:root [data-day-app=gym] main>nav>a[aria-current=page] {
+  background:var(--accent);
+  color:var(--button-ink,var(--on-accent,var(--panel)));
+}
+[data-day-app] .watch-tabs button[aria-pressed=true] span { color:inherit; }
+html:root [data-day-app] :is(.task-body h2,.watch-card h2,.trip-card h3) {
+  font:600 1.0625rem/1.35 var(--day-type);
+  letter-spacing:-.015em;
+}
+[data-day-app] :is(.watch-card,.trip-card,.stock-card,.favorites-panel) {
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:var(--panel);
+  margin-bottom:12px;
+}
+[data-day-app] :is(.group-title,.watch-kind,.meal-group h3) {
+  color:var(--muted);
+  font:600 .8125rem/1.5 var(--day-type);
+  letter-spacing:.045em;
+  text-transform:uppercase;
+}
+[data-day-app] :is(.primary,.finish) { color:var(--button-ink,var(--on-accent,var(--panel))); }
+[data-day-app] :is(.tabs,.task-period,.watch-tabs) button:not([aria-pressed=true]):hover { background:var(--panel); }
+[data-day-app] :is(.section-head,.section-heading,.trip-card header) { flex-wrap:wrap; }
+[data-day-app] :is(.shopping-item,.suggestion-row,.trip-card) button { min-height:44px; }
+[data-day-app] .shopping-item input { width:24px; height:24px; }
+[data-day-app] .watch-intro .primary { margin-top:16px; }
+[data-day-app] .watch-card .watch-kind { background:none; padding:0; margin-bottom:4px; }
+[data-day-app] .watch-actions { margin-top:12px; padding-top:12px; }
+[data-day-app] .watch-actions .toggle { background:var(--accent); color:var(--panel); }
+[data-day-app] .favorites-panel { padding-block:0 16px; }
+[data-day-app] .favorites-panel:not([open]) { padding-bottom:0; }
+[data-day-app] .favorites-panel>summary { padding:16px 0; cursor:pointer; }
+[data-day-app] .meal-group time { font-size:.9375rem; color:var(--accent); font-weight:600; }
+[data-day-app] .stock-head { flex-wrap:wrap; }
+[data-day-app] .stock-head strong { font:600 1.25rem/1.2 var(--day-type); white-space:normal; }
+[data-day-app] .task-period { margin-bottom:8px; }
+html:root [data-day-app=tasks] .task-row {
+  margin:0;
+  padding:16px 0;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+}
+html:root [data-day-app=tasks] .task-time {
+  font:600 .9375rem/1.3 var(--day-type);
+  color:var(--accent);
+  background:none;
+  margin:0 0 4px;
+  padding:0;
+  letter-spacing:-.02em;
+}
+html:root [data-day-app=tasks] .missed-row .task-time { color:var(--danger); }
+[data-day-app=tasks] .task-actions { gap:0; width:5.5rem; }
+[data-day-app=tasks] .task-actions button { padding-inline:2px; }
+[data-day-app=tasks] .task-body { overflow-wrap:anywhere; }
+[data-day-app=tasks] .done-row .task-body h2 { color:var(--muted); text-decoration:line-through; }
+[data-day-app=gym]>main { margin-top:16px; }
+[data-day-app=gym]>#app-header { max-width:1008px; }
+html:root [data-day-app=gym] .panel { border:1px solid var(--line); border-radius:18px; }
+html:root [data-day-app=gym] .days { gap:12px; border:0; }
+html:root [data-day-app=gym] .days .day {
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  min-height:112px;
+}
+html:root [data-day-app=gym] .days .day.active { border-color:var(--accent); }
+[data-day-app=gym] .day small { font:400 .8125rem/1.4 var(--day-type); }
+[data-day-app=gym] .exercise { padding-block:16px; }
+@media(max-width:390px) {
+  html:root [data-day-app] :is(.intro,.watch-intro,.shopping-intro,.heading) h1,
+  [data-day-app] #focus-styles .md-phone.focus :is(.md-focus-head h1,.section-head .view-title,.view-title) {
+    font-size:min(2.5rem,10vw);
+  }
+  [data-day-app]>.shell { padding-inline:16px; }
+}
+
 /* All app dialogs share one scroll lock so the page cannot move behind a modal. */
 html:has(dialog[open]){overscroll-behavior:none}
 body.modal-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}

@@ -1,7 +1,7 @@
 (function(root){
  'use strict';
  const tasks=typeof module!=='undefined'?require('../tasks/schedule.js'):root.TaskSchedule;
- const medicine=typeof module!=='undefined'?require('../schedule.js'):{scheduleEntries};
+ const medicine=typeof module!=='undefined'?require('../schedule.js'):{scheduleEntries,mealCondition};
  const clock=(zone,now)=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
  const minutes=time=>Number(time.slice(0,2))*60+Number(time.slice(3));
  const query=(path,values)=>path+'?'+new URLSearchParams(values);
@@ -22,10 +22,13 @@
    }
    return {tasks:rows.sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id))};
   }
-  if(module==='state')return {medicine:medicine.scheduleEntries(state,day).filter(e=>(includeDone||!state.taken[e.key])&&!state.skipped?.[e.key]).map(e=>({
-   id:e.key,title:e.med.name,meta:e.time+(e.med.dose?' · '+e.med.dose:'')+(e.time<time?' · Не отмечено':''),href:query('/vovrema/',{dose:e.key,date:day}),
-   ...(includeDone?{done:!!state.taken[e.key],time:e.time,kind:'state',moment:e.moment,dose:e.med.dose,order:minutes(e.time)-minutes(time)}:{})
-  }))};
+  if(module==='state')return {medicine:medicine.scheduleEntries(state,day).filter(e=>(includeDone||!state.taken[e.key])&&!state.skipped?.[e.key]).map(e=>{
+   const dose=e.med.dose,condition=medicine.mealCondition(e.med);
+   return {
+    id:e.key,title:e.med.name,meta:[e.time,dose,condition,e.time<time?'Не отмечено':''].filter(Boolean).join(' · '),href:query('/vovrema/',{dose:e.key,date:day}),
+    ...(includeDone?{done:!!state.taken[e.key],time:e.time,kind:'state',moment:e.moment,dose,meal:condition,order:minutes(e.time)-minutes(time)}:{})
+   };
+  })};
   if(module==='gym'){
    const selected=state.days.find(d=>d.id===state.selected)||state.days[0];
    return {gym:selected?[{id:selected.id,title:selected.name,meta:'Выбранная тренировка · '+selected.exercises.length+' упр.',href:query('/gym/',{day:selected.id})}]:[]};

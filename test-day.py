@@ -32,7 +32,9 @@ def verify(url):
             assert not page.evaluate('''() => [...document.querySelectorAll('main button, main input, main summary, dialog[open] a')]
                 .some(n => n.getBoundingClientRect().right>innerWidth+1)'''), page.url
 
-        page.goto(url,wait_until='networkidle')
+        page.goto(base+'/',wait_until='networkidle')
+        expect(q('html')).to_have_attribute('data-day-view','timeline')
+        expect(q('[data-event*="|example|09"] small')).to_contain_text('Во время еды')
         expect(q('.day-score strong')).to_have_text('1 / 6')
         for view in ('timeline','now','sections'):
             q('[data-view='+view+']').click()
@@ -124,6 +126,10 @@ def verify(url):
         page.goto(base+'/?view=classic',wait_until='networkidle')
         expect(q('main nav a')).to_have_count(6)
         expect(q('#hub-today')).to_be_visible()
+        page.goto(base+'/',wait_until='networkidle')
+        expect(q('#hub-today')).to_be_visible()
+        q('.day-entry').click()
+        expect(q('html')).to_have_attribute('data-day-view','timeline')
         assert not errors, errors
         browser.close()
         print('PASS: three home views, mobile fit, six apps, quick saves, gym progression, conflict, failed module, 401, classic')

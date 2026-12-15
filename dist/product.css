@@ -52,7 +52,7 @@ html{background:#e6eef4}html[data-theme=plum]{background:#201823}html[data-theme
   line-height: 1.2;
 }
 
-/* Floating glass navigation, tinted by the active theme. */
+/* Keep the bottom controls reachable while scrolling long schedules. */
 #focus-styles .md-phone.focus .md-nav {
   position: fixed;
   width: calc(min(100%, 480px) - 28px);
@@ -60,12 +60,10 @@ html{background:#e6eef4}html[data-theme=plum]{background:#201823}html[data-theme
   margin: 0;
   padding: 6px;
   gap: 4px;
-  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  border-radius: 36px;
-  background: linear-gradient(135deg, #ffffff12, #ffffff03 48%, #ffffff09), color-mix(in srgb, var(--paper) 35%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(1.65);
-  backdrop-filter: blur(24px) saturate(1.65);
-  box-shadow: inset 0 -1px 1px #ffffff12, 0 8px 28px #101b291c;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 4px 16px #101b2910;
 }
 #focus-styles .md-phone.focus .md-nav::before {
   content: none;
@@ -75,28 +73,18 @@ html{background:#e6eef4}html[data-theme=plum]{background:#201823}html[data-theme
   min-width: 0;
   padding: 7px 4px;
   gap: 3px;
-  border-radius: 28px;
+  border-radius: 12px;
   color: var(--ink);
   background: transparent;
   box-shadow: none;
 }
 #focus-styles .md-phone.focus .md-nav button.active {
-  color: var(--accent);
-  background: linear-gradient(135deg, #ffffff26, #ffffff06), color-mix(in srgb, var(--accent) 10%, transparent);
-  box-shadow: inset 0 1px 1px #ffffff70, inset 0 -1px 1px #ffffff16, 0 2px 6px #101b2910;
+  color: var(--paper);
+  background: var(--accent);
+  box-shadow: none;
 }
 @media(min-width:700px) {
   #focus-styles .md-phone.focus .md-nav { bottom: 35px; }
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  #focus-styles .md-phone.focus .md-nav { background: var(--paper); }
-}
-@media(prefers-reduced-transparency:reduce) {
-  #focus-styles .md-phone.focus .md-nav {
-    background: var(--paper);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 
@@ -169,7 +157,23 @@ html{background:#e6eef4}html[data-theme=plum]{background:#201823}html[data-theme
 #focus-styles #editor .section-head { margin-top: 0; }
 #focus-styles #form-title:focus { outline: none; }
 
-#focus-styles .meal-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+#focus-styles #meal-fields { min-inline-size:0; }
+#focus-styles .meal-options {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr)) repeat(2,minmax(0,1.35fr)) repeat(2,minmax(0,1fr));
+  gap:6px;
+}
+#focus-styles .choice-row.meal-options label {
+  grid-column:span 2;
+  min-width:0;
+  min-height:46px;
+  padding:10px 4px;
+  text-align:center;
+  white-space:normal;
+  text-wrap:balance;
+  line-height:1.3;
+}
+#focus-styles .meal-options label:nth-last-child(-n+2) { grid-column:span 3; }
 
 #focus-styles #schedule-hint { margin: -6px 0 20px; font-size: 0.8125rem; line-height: 1.5; }
 
@@ -285,7 +289,8 @@ html { --text-scale:1; }
 #focus-styles .md-phone.focus .md-nav button { font-size:calc(0.625rem * var(--text-scale)); overflow-wrap:anywhere; }
 #focus-styles .md-phone.focus .choice-row label { font-size:calc(0.9375rem * var(--text-scale)); }
 #focus-styles .focus .md-focus-head #date { font-size:calc(1.3125rem * var(--text-scale)); }
-html[data-text-size=largest] #focus-styles .meal-options { grid-template-columns:1fr; }
+html:not([data-text-size=normal]) #focus-styles .meal-options { grid-template-columns:minmax(0,1fr); }
+html:not([data-text-size=normal]) #focus-styles .meal-options label { grid-column:1; }
 html[data-text-size=largest] #focus-styles .md-focus-next { grid-template-columns:1fr; }
 html[data-text-size=largest] #focus-styles .md-focus-next > div:last-child { text-align:left; }
 
@@ -409,3 +414,102 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 #focus-styles .history-pagination button{min-height:44px}
 #focus-styles .history-pagination span{text-align:center;color:var(--muted);font-size:.875rem;white-space:nowrap}
 #focus-styles .theme-choice:has(input:disabled){opacity:.62;cursor:default}
+
+/* The next dose uses the same time-first layout as «Сейчас». */
+#focus-styles .md-phone.focus {
+  font-family:var(--day-type);
+  --button-radius:12px;
+  --button-fill:var(--accent);
+  --on-action:var(--paper);
+  background:color-mix(in srgb,var(--paper) 82%,var(--soft));
+}
+#focus-styles .md-phone.glass {
+  --paper:#f8fbfd;
+  --accent:#275e73;
+  --line:#cbdbe4;
+  --soft:#e6eef4;
+  background:color-mix(in srgb,var(--paper) 62%,var(--soft));
+}
+#focus-styles .focus .md-content { padding-top:16px; }
+#focus-styles .focus .md-focus-head { text-align:left; padding:0; margin-bottom:24px; }
+#focus-styles .focus .md-focus-head #date {
+  text-align:left;
+  font:400 .9375rem/1.5 var(--day-type);
+  color:var(--muted);
+  letter-spacing:0;
+}
+#focus-styles #date::first-letter { text-transform:uppercase; }
+#focus-styles .md-phone.focus :is(.md-focus-head h1,.section-head .view-title,.view-title) {
+  font:var(--day-title);
+  letter-spacing:-.04em;
+  overflow-wrap:anywhere;
+}
+#focus-styles .focus .md-focus-head h1 { margin:4px 0 0; }
+#focus-styles #focus-hero {
+  background:var(--accent);
+  color:var(--paper);
+  padding:clamp(16px,5vw,24px);
+  border-radius:24px;
+}
+#focus-styles #focus-hero .md-focus-main {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:4px 8px;
+  text-align:left;
+  padding:0 0 20px;
+}
+#focus-styles #focus-hero .md-focus-time {
+  font:400 min(3.5rem,14vw)/1.15 Georgia,serif;
+  letter-spacing:-.04em;
+  text-shadow:none;
+  color:inherit;
+}
+#focus-styles #focus-hero .md-focus-object {
+  width:52px;
+  height:52px;
+  background:var(--paper);
+  border-radius:16px;
+  color:var(--accent);
+}
+#focus-styles #focus-hero .md-focus-object svg { width:32px; height:36px; }
+#focus-styles #focus-hero .md-focus-main h2 {
+  grid-column:1/-1;
+  margin:8px 0 0;
+  font:600 1.375rem/1.3 var(--day-type);
+  letter-spacing:-.015em;
+  color:inherit;
+}
+#focus-styles #focus-hero .md-focus-main p {
+  grid-column:1/-1;
+  margin:0;
+  color:inherit;
+  line-height:1.5;
+}
+#focus-styles .md-phone.focus .md-primary { border:0; box-shadow:none; min-height:48px; }
+#focus-styles #focus-hero .md-primary { background:var(--paper); color:var(--accent); }
+#focus-styles .focus .md-primary::before { content:none; }
+#focus-styles #focus-hero .md-focus-secondary { gap:4px; margin:8px 0 -8px; }
+#focus-styles #focus-hero .md-focus-secondary button {
+  color:inherit;
+  background:transparent;
+  min-height:44px;
+  font-size:.9375rem;
+  border-radius:12px;
+}
+#focus-styles #focus-hero .md-focus-secondary [data-skip] {
+  border:1px solid color-mix(in srgb,var(--paper) 55%,transparent);
+}
+#focus-styles #focus-hero button:focus-visible { outline-color:var(--paper); }
+#focus-styles .focus .md-focus-next {
+  margin-top:16px;
+  background:var(--paper);
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  box-shadow:none;
+}
+#focus-styles .md-focus-next>div:last-child { color:var(--accent); font-weight:600; }
+#focus-styles .md-focus-next small { font-weight:400; }
+#focus-styles #schedule .dose,#focus-styles .schedule-calendar { background:var(--paper); border-radius:18px; }
+#focus-styles .md-phone.focus .meal-options label { font-size:.875rem; }

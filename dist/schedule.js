@@ -1,3 +1,9 @@
+const mealLabels={before:'До еды',during:'Во время еды',after:'После еды',fasting:'Натощак',any:'Неважно'};
+function mealCondition(med) {
+  if (med.meal==='any'||['ointment','spray','injection'].includes(med.category)) return '';
+  return mealLabels[med.meal] || '';
+}
+
 // Calendar days, independent of daylight-saving changes and device UTC offset.
 function scheduledOn(med, date) {
   if (date < med.start || (med.end && date > med.end)) return false;
@@ -44,4 +50,4 @@ function effectiveCourseEnd(med){
  if(!med.end||!med.times.length)return med.end;
  return shiftedMoment(med,med.end+'T'+[...med.times].sort().at(-1),(med.shifts||[]).filter(s=>s.scope!=='once')).slice(0,10);
 }
-if(typeof module!=='undefined')module.exports={scheduledOn,courseEnd,moveMoment,shiftedMoment,scheduleEntries,effectiveCourseEnd};
+if(typeof module!=='undefined')module.exports={scheduledOn,courseEnd,moveMoment,shiftedMoment,scheduleEntries,effectiveCourseEnd,mealCondition};
