@@ -1,24 +1,23 @@
 /* Today is the default home. The classic dashboard remains available in the menu. */
 (() => {
   'use strict';
-  const views = {timeline:'Лента', sections:'Разделы', now:'Сейчас'};
   const key = 'my-day-home-view';
-  const query = new URLSearchParams(location.search);
-  let view = query.get('view');
+  const requested = new URLSearchParams(location.search).get('view');
+  let classic = requested === 'classic';
   try {
-    if (view === 'classic' || Object.hasOwn(views,view)) localStorage.setItem(key,view);
-    else view = localStorage.getItem(key);
+    if (classic) localStorage.setItem(key,'classic');
+    else if (['now','timeline','sections'].includes(requested)) localStorage.removeItem(key);
+    else classic = localStorage.getItem(key) === 'classic';
   } catch {}
   const find = selector => document.querySelector(selector);
-  if (view === 'classic') {
+  if (classic) {
     const link = document.createElement('a');
     link.className = 'day-entry';
-    link.href = '/?view=timeline';
+    link.href = '/?view=now';
     link.textContent = 'Открыть «Сегодня» →';
     find('main nav').after(link);
     return;
   }
-  if (!Object.hasOwn(views,view)) view = 'timeline';
   const names = {tasks:'Дела', state:'Лекарства', gym:'Тренировка', food:'Питание', watch:'Что посмотреть', shopping:'Покупки'};
   const modules = ['tasks','state','gym','food','watch'];
   const paths = {
@@ -75,39 +74,17 @@
   update.innerHTML = icon('refresh');
   find('.hub-header-actions').prepend(update);
   find('.intro').remove();
-  document.documentElement.dataset.dayView = view;
+  document.documentElement.dataset.dayView = 'now';
   main.innerHTML = `<div class="day-heading"><div><p id="today"></p><h1>Сегодня</h1></div>
     <div class="day-score" hidden><svg viewBox="0 0 96 54" aria-hidden="true"><path d="M5 49a43 43 0 0 1 86 0" pathLength="100"/><path d="M5 49a43 43 0 0 1 86 0" pathLength="100"/></svg><strong></strong><small>выполнено</small></div></div>
-    <div class="day-tabs" role="group" aria-label="Вид главной"></div>
     <div class="day-status" role="status"></div><div class="day-content"></div>`;
-  const tabs = find('.day-tabs'), content = find('.day-content'), status = find('.day-status');
+  const content = find('.day-content'), status = find('.day-status');
   let noticeTimer;
   function notice(message) {
     clearTimeout(noticeTimer);
     status.textContent = message;
     noticeTimer = setTimeout(() => { status.textContent = ''; },4000);
   }
-  for (const [id,label] of Object.entries(views)) {
-    const b = button(label,'',() => {
-      if (view === id) return;
-      view = id;
-      expanded.clear();
-      document.documentElement.dataset.dayView = view;
-      try { localStorage.setItem(key,view); } catch {}
-      const url = new URL(location.href);
-      url.searchParams.set('view',view);
-      history.replaceState(null,'',url);
-      selectView();
-      render();
-    });
-    b.dataset.view = id;
-    tabs.append(b);
-  }
-  function selectView() {
-    for (const b of tabs.children) b.setAttribute('aria-pressed',String(b.dataset.view === view));
-  }
-  selectView();
-
   const records = new Map(), errors = new Set(), expanded = new Map();
   let active = false, generation = 0, controller, saving = false;
   const state = name => records.get(name)?.state;
@@ -296,23 +273,13 @@
         link('/tasks/','','Открыть дела →'));
       content.append(empty);
     }
-    if (view === 'sections') {
-      for (const name of ['tasks','state']) {
-        const list = rows.filter(r => r.kind === name);
-        if (!list.length) continue;
-        const section = fold(name,names[name],list.filter(r=>r.done).length+' / '+list.length,true,name);
-        for (const r of list) section.append(eventRow(r));
-        content.append(section);
-      }
-      return;
-    }
-    if (view === 'now' && todo.length) {
+    if (todo.length) {
       const next = todo.find(r => r.order >= 0) || todo.at(-1);
       content.append(eventRow(next,true));
       todo.splice(todo.indexOf(next),1);
     }
     if (todo.length) {
-      const list = group(view === 'now' ? 'Остальное на сегодня' : 'Расписание');
+      const list = group('Остальное на сегодня');
       for (const row of todo) list.append(eventRow(row));
       content.append(list);
     }
@@ -336,7 +303,7 @@
     if (!activeSession && !day?.exercises.length) return;
     if (!activeSession) {
       const completed = gym.sessions?.some(s => s.dayId === day.id && s.finishedAt && s.date === TaskSchedule.dayAt(Intl.DateTimeFormat().resolvedOptions().timeZone));
-      const section = fold('gym',names.gym,completed ? 'Завершена' : day.exercises.length+' упр.',!completed && view !== 'now','gym');
+      const section = fold('gym',names.gym,completed ? 'Завершена' : day.exercises.length+' упр.',false,'gym');
       const start = button(completed?'Ещё раз':'Начать','day-action',() => {
         if (gym.sessions?.length >= 1000) { notice('Достигнут лимит тренировок.'); return; }
         expanded.set('gym',true);
@@ -384,7 +351,7 @@
     if (gym) extras.append(gym);
     const food = state('food');
     if (plans.length || expiry.length) {
-      const section = fold('food',names.food,plans.length ? 'Меню' : 'Запасы',view === 'sections','food');
+      const section = fold('food',names.food,plans.length ? 'Меню' : 'Запасы',false,'food');
       for (const plan of plans) {
         const entry = food.plans.find(p => p.id === plan.id);
         const recipe = food.recipes.find(r => r.id === entry.recipeId);
@@ -404,7 +371,7 @@
     }
     const items = food?.manualShopping || [];
     if (items.length) {
-      const list = fold('shopping',names.shopping,items.filter(i => i.done).length+' / '+items.length,view === 'sections','shopping');
+      const list = fold('shopping',names.shopping,items.filter(i => i.done).length+' / '+items.length,false,'shopping');
       for (const i of items) {
         list.append(itemRow(i.name,'','/shopping/',check(i.name,i.done,() =>
           save('food',() => ({command:'shopping-check',item:i.id,done:!i.done}),i.done?'Отметка снята':'Покупка отмечена'))));
@@ -422,10 +389,7 @@
       list.append(link('/watch/','day-entry','Просмотренные и весь список →'));
       extras.append(list);
     }
-    if (extras.children.length > 1) {
-      if (view === 'sections') extras.firstElementChild.remove();
-      content.append(extras);
-    }
+    if (extras.children.length > 1) content.append(extras);
   }
   function render() {
     if (!active || (!records.size && !errors.size)) return;

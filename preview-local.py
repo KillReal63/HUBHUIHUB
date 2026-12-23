@@ -74,7 +74,7 @@ def main():
             thread.start()
             try:
                 populate(server.ORIGIN,token)
-                print(f'Demo ready: {server.ORIGIN}/?view=timeline',flush=True)
+                print(f'Demo ready: {server.ORIGIN}/?view=now',flush=True)
                 thread.join()
             except KeyboardInterrupt:pass
             finally:

@@ -32,54 +32,65 @@ def verify(url):
             assert not page.evaluate('''() => [...document.querySelectorAll('main button, main input, main summary, dialog[open] a')]
                 .some(n => n.getBoundingClientRect().right>innerWidth+1)'''), page.url
 
-        page.goto(base+'/',wait_until='networkidle')
-        expect(q('html')).to_have_attribute('data-day-view','timeline')
+        def expand(title):
+            summary = q('.day-fold>summary').filter(has_text=title)
+            if not summary.evaluate('node => node.parentElement.open'):
+                summary.click()
+
+        for path in ('/', '/?view=timeline', '/?view=sections', '/?view=now'):
+            page.goto(base+path,wait_until='networkidle')
+            expect(q('html')).to_have_attribute('data-day-view','now')
+            expect(q('.day-tabs, [aria-label="Вид главной"]')).to_have_count(0)
+            expect(q('.day-focus')).to_have_count(1)
         expect(q('[data-event*="|example|09"] small')).to_contain_text('Во время еды')
         expect(q('.day-score strong')).to_have_text('1 / 6')
-        for view in ('timeline','now','sections'):
-            q('[data-view='+view+']').click()
-            expect(q('html')).to_have_attribute('data-day-view',view)
-            expect(q('.day-focus')).to_have_count(int(view=='now'))
-            for width in (320,390,900):
-                page.set_viewport_size({'width':width,'height':844})
-                for theme in ('air','garden','tiles','night'):
-                    for size in ('100%','130%'):
-                        page.evaluate('([theme,size])=>{document.documentElement.dataset.hubTheme=theme;document.documentElement.style.fontSize=size}',[theme,size])
-                        fit()
+        for width in (320,390,900):
+            page.set_viewport_size({'width':width,'height':844})
+            for theme in ('air','garden','tiles','night'):
+                for size in ('100%','130%'):
+                    page.evaluate('([theme,size])=>{document.documentElement.dataset.hubTheme=theme;document.documentElement.style.fontSize=size}',[theme,size])
+                    fit()
         page.set_viewport_size({'width':320,'height':844})
         q('.day-menu-open').click()
         expect(q('.day-menu nav a')).to_have_count(6)
         fit()
         page.keyboard.press('Escape')
-        page.reload(wait_until='networkidle')
-        expect(q('[data-view=sections]')).to_have_attribute('aria-pressed','true')
+        page.evaluate("localStorage.setItem('my-day-home-view','sections')")
+        page.goto(base+'/',wait_until='networkidle')
+        expect(q('html')).to_have_attribute('data-day-view','now')
         q('.day-steps summary').click()
         action(q('.day-step').first,'tasks')
         assert list(read('tasks')['state']['tasks'][1]['subtaskDone'].values()) == [['code']]
         assert len(read('tasks')['state']['done']) == 1
-        check = q('[data-event^="order|"] .day-check')
+        check = q('[data-event^="order|"] :is(.day-check,.day-primary)')
         action(check,'tasks')
         expect(q('.day-score strong')).to_have_text('2 / 6')
+        expand('Выполнено')
         action(check,'tasks')
         assert len(read('tasks')['state']['done']) == 1
-        dose = q('[data-event*="|example|09"] .day-check')
+        dose = q('[data-event*="|example|09"] :is(.day-check,.day-primary)')
         action(dose,'state')
         state = read('state')['state']
         assert len(state['taken'])==len(state['fixed'])==1
+        expand('Выполнено')
         q('[data-event*="|example|09"] a').click()
         expect(q('#schedule .record-target')).to_be_visible()
         expect(q('#schedule .record-target [data-take]')).to_have_text('Отменить')
         q('.app-back').click()
+        expand('Выполнено')
         expect(dose).to_have_attribute('aria-pressed','true')
         action(dose,'state')
         assert not read('state')['state']['fixed']
+        expand('Покупки')
         action(q('[aria-label="Хлеб"]'),'food')
         assert read('food')['state']['manualShopping'][0]['done']
+        expand('Питание')
         action(page.get_by_text('В дневник',exact=True),'food')
         assert len(read('food')['state']['meals'])==1
         q('summary').filter(has_text='Что посмотреть').click()
         action(q('[aria-label^="Просмотрено ·"]'),'watch')
         assert read('watch')['state']['items'][0]['watched']
+        expand('Тренировка')
         action(page.get_by_text('Начать',exact=True),'gym')
         action(q('.day-lift .day-check').first,'gym')
         expect(q('.day-lift .day-check').first).to_have_attribute('aria-pressed','true')
@@ -110,6 +121,7 @@ def verify(url):
         current = read('food')
         assert context.request.post(base+'/api/food',headers={'Origin':base},data={
             'version':current['version'],'operation':str(uuid.uuid4()),'command':'shopping-add','name':'Вода'}).ok
+        expand('Покупки')
         action(q('[aria-label="Хлеб"]'),'food',409)
         expect(q('[aria-label="Вода"]')).to_be_visible()
         assert read('food')['state']['manualShopping'][0]['done']
@@ -129,10 +141,10 @@ def verify(url):
         page.goto(base+'/',wait_until='networkidle')
         expect(q('#hub-today')).to_be_visible()
         q('.day-entry').click()
-        expect(q('html')).to_have_attribute('data-day-view','timeline')
+        expect(q('html')).to_have_attribute('data-day-view','now')
         assert not errors, errors
         browser.close()
-        print('PASS: three home views, mobile fit, six apps, quick saves, gym progression, conflict, failed module, 401, classic')
+        print('PASS: Now, legacy links, mobile fit, six apps, quick saves, gym progression, conflict, failed module, 401, classic')
 
 
 if __name__ == '__main__':
